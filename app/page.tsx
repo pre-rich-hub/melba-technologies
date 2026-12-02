@@ -5,6 +5,7 @@ import { PartnersSection, StatsBand } from "@/components/partners-section"
 import { MobileShowcase } from "@/components/mobile-showcase"
 import { ProcessSection } from "@/components/process-section"
 import { WhyChooseUs } from "@/components/why-choose-us"
+import { TestimonialsSection } from "@/components/testimonials-section"
 import { FinalCta } from "@/components/final-cta"
 import type { Metadata } from "next"
 import { SITE } from "@/lib/seo/site"
@@ -35,6 +36,7 @@ export default function Home() {
       <MobileShowcase />
       <ProcessSection />
       <WhyChooseUs />
+      <TestimonialsSection />
       <FinalCta />
     </main>
   )
