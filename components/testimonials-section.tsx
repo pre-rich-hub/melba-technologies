@@ -84,12 +84,10 @@ function GoogleG({ className }: { className?: string }) {
 export function TestimonialsSection() {
   const [emblaRef, embla] = useEmblaCarousel({ loop: true, align: "center", skipSnaps: false })
   const [selected, setSelected] = useState(0)
-  const [expanded, setExpanded] = useState<string | null>(null)
 
   const onSelect = useCallback(() => {
     if (!embla) return
     setSelected(embla.selectedScrollSnap())
-    setExpanded(null)
   }, [embla])
 
   useEffect(() => {
@@ -101,8 +99,7 @@ export function TestimonialsSection() {
     }
   }, [embla, onSelect])
 
-  // Autoplay: advance every few seconds; pause on hover/touch, while a review is
-  // expanded, when off-screen, and for users who prefer reduced motion.
+  // Autoplay: advance every few seconds; pause on hover/touch, when off-screen, and for users who prefer reduced motion.
   const [paused, setPaused] = useState(false)
   const [visible, setVisible] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
@@ -116,11 +113,11 @@ export function TestimonialsSection() {
   }, [])
 
   useEffect(() => {
-    if (!embla || paused || !visible || expanded) return
+    if (!embla || paused || !visible) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const id = window.setInterval(() => embla.scrollNext(), AUTOPLAY_MS)
     return () => window.clearInterval(id)
-  }, [embla, paused, visible, expanded, selected])
+  }, [embla, paused, visible, selected])
 
   return (
     <section ref={sectionRef} id="testimonials" className="relative overflow-hidden bg-background py-16 md:py-24 lg:py-32">
@@ -172,10 +169,9 @@ export function TestimonialsSection() {
           aria-roledescription="carousel"
           aria-label="Client reviews"
         >
-          <div className="flex touch-pan-y items-start sm:items-stretch">
+          <div className="flex touch-pan-y items-stretch">
             {reviews.map((r, i) => {
               const active = i === selected
-              const open = expanded === r.author
               return (
                 <div
                   key={r.author}
@@ -187,7 +183,7 @@ export function TestimonialsSection() {
                   <figure
                     onClick={() => !active && embla?.scrollTo(i)}
                     className={cn(
-                      "relative flex h-full flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-ink-soft via-ink to-ink p-6 sm:rounded-3xl text-cream shadow-[0_24px_60px_-24px_oklch(0.19_0.025_266/0.55)] transition-all duration-500 sm:min-h-[400px] sm:p-10",
+                      "relative flex h-full flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-ink-soft via-ink to-ink p-6 sm:rounded-3xl text-cream shadow-[0_24px_60px_-24px_oklch(0.19_0.025_266/0.55)] transition-all duration-500 sm:p-10",
                       active ? "opacity-100 scale-100" : "cursor-pointer opacity-55 scale-[0.96]",
                     )}
                   >
@@ -197,32 +193,12 @@ export function TestimonialsSection() {
                       className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-white/[0.06] blur-3xl"
                     />
 
-                    <div className="relative flex items-center justify-between gap-4">
-                      <span aria-hidden className="font-serif text-5xl leading-none sm:text-6xl text-cream/40 select-none">
-                        &ldquo;
-                      </span>
-                      <Stars className="text-amber-400" />
-                    </div>
+                    <Stars className="relative text-amber-400" />
 
-                    <blockquote className="relative mt-1 flex-1 text-[15px] italic leading-relaxed text-cream/95 sm:mt-2 sm:text-lg sm:leading-relaxed">
-                      {/* Mobile: clamped single block with a read-more toggle */}
-                      <p className={cn("sm:hidden", !open && "line-clamp-6")}>{r.quote.join(" ")}</p>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          setExpanded(open ? null : r.author)
-                        }}
-                        className="mt-2 text-sm font-semibold not-italic text-cream underline-offset-4 hover:underline sm:hidden"
-                      >
-                        {open ? "Show less" : "Read more"}
-                      </button>
-                      {/* Tablet & up: full text */}
-                      <div className="hidden space-y-3 sm:block">
-                        {r.quote.map((p, j) => (
-                          <p key={j}>{p}</p>
-                        ))}
-                      </div>
+                    <blockquote className="relative mt-4 flex-1 space-y-3 text-[15px] italic leading-relaxed text-cream/95 sm:mt-5 sm:text-lg sm:leading-relaxed">
+                      {r.quote.map((p, j) => (
+                        <p key={j}>{p}</p>
+                      ))}
                     </blockquote>
 
                     <figcaption className="relative mt-5 flex items-center gap-3 border-t border-cream/20 pt-5 sm:mt-8 sm:gap-4 sm:pt-6">
